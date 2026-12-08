@@ -10,10 +10,11 @@ import java.util.Set;
 
 public class TruthTable {
 
-    // Print required banner on line 1 using the live system clock
+
+        // Print required banner on line 1 using Shareen Antoine, ID 24770719, and live system clock
     static void printBanner(String keyword) {
         String now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
-        System.out.println("CS241 | Shareen Antoine | Student ID | " + keyword + " | " + now);
+        System.out.println("CS241 | Shareen Antoine | 24770719 | " + keyword + " | " + now);
     }
 
     // Remove spaces and keep each character as a token
