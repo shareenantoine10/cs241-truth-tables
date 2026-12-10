@@ -10,18 +10,21 @@ import java.util.Set;
 
 public class TruthTable {
 
-
-        // Print required banner on line 1 using Shareen Antoine, ID 24770719, and live system clock
+    // Print the required header line with name, ID 24770719, keyword, and current clock time
     static void printBanner(String keyword) {
         String now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
         System.out.println("CS241 | Shareen Antoine | 24770719 | " + keyword + " | " + now);
     }
 
-    // Remove spaces and keep each character as a token
+    // Reject unknown characters, skip spaces, and turn each symbol into a single-letter token
     static List<String> tokenize(String expr) {
+        String allowed = "ABCDEFGHIJKLMNOPQRSTUVWXYZ&|>=()' ";
         List<String> tokens = new ArrayList<String>();
         for (int i = 0; i < expr.length(); i++) {
             char c = expr.charAt(i);
+            if (allowed.indexOf(c) == -1) {
+                throw new IllegalArgumentException("Invalid character: " + c);
+            }
             if (!Character.isWhitespace(c)) {
                 tokens.add(String.valueOf(c));
             }
@@ -29,7 +32,7 @@ public class TruthTable {
         return tokens;
     }
 
-    // Generate all 2^n rows from all T to all F using list expansion
+    // Build all 2^n truth-value rows starting with all true and ending with all false
     static List<List<Boolean>> makeRows(int n) {
         List<List<Boolean>> rows = new ArrayList<List<Boolean>>();
         rows.add(new ArrayList<Boolean>());
@@ -51,7 +54,7 @@ public class TruthTable {
         return rows;
     }
 
-    // Lowest precedence: '=' (if and only if)
+    // Evaluate '=' (biconditional) after evaluating both sides
     static boolean parseIff(List<String> tokens, int[] idx, Map<String, Boolean> env) {
         boolean left = parseImp(tokens, idx, env);
         while (idx[0] < tokens.size() && tokens.get(idx[0]).equals("=")) {
@@ -62,7 +65,7 @@ public class TruthTable {
         return left;
     }
 
-    // Right-associative implication: '>'
+    // Evaluate '>' (implication) right-to-left by calling parseImp on the right side
     static boolean parseImp(List<String> tokens, int[] idx, Map<String, Boolean> env) {
         boolean left = parseOr(tokens, idx, env);
         if (idx[0] < tokens.size() && tokens.get(idx[0]).equals(">")) {
@@ -73,7 +76,7 @@ public class TruthTable {
         return left;
     }
 
-    // Disjunction: '|'
+    // Evaluate '|' (logical OR)
     static boolean parseOr(List<String> tokens, int[] idx, Map<String, Boolean> env) {
         boolean left = parseAnd(tokens, idx, env);
         while (idx[0] < tokens.size() && tokens.get(idx[0]).equals("|")) {
@@ -84,7 +87,7 @@ public class TruthTable {
         return left;
     }
 
-    // Conjunction: '&'
+    // Evaluate '&' (logical AND)
     static boolean parseAnd(List<String> tokens, int[] idx, Map<String, Boolean> env) {
         boolean left = parsePrimary(tokens, idx, env);
         while (idx[0] < tokens.size() && tokens.get(idx[0]).equals("&")) {
@@ -95,14 +98,14 @@ public class TruthTable {
         return left;
     }
 
-    // Primary: variable A-Z or parenthesized formula, followed by any '\'' negations
+    // Read a single letter or parenthesized expression, then flip for every trailing '\''
     static boolean parsePrimary(List<String> tokens, int[] idx, Map<String, Boolean> env) {
         String tok = tokens.get(idx[0]);
         boolean val;
         if (tok.equals("(")) {
             idx[0]++;
             val = parseIff(tokens, idx, env);
-            idx[0]++; // consume ')'
+            idx[0]++; // move past ')'
         } else {
             idx[0]++;
             val = env.get(tok);
@@ -114,7 +117,7 @@ public class TruthTable {
         return val;
     }
 
-    // Classify formula as tautology, contradiction, or contingency
+    // Label the formula based on how many rows evaluated to true
     static String classify(int trueCount, int totalCount) {
         if (trueCount == totalCount) {
             return "tautology";
@@ -125,7 +128,7 @@ public class TruthTable {
         return "contingency";
     }
 
-    // Print truth table for one formula
+    // Sort unique variables, print the column headers and rows, and summarize the result
     static void runFormula(String expr) {
         List<String> tokens = tokenize(expr);
         Set<String> varSet = new HashSet<String>();
@@ -142,6 +145,13 @@ public class TruthTable {
         int trueCount = 0;
 
         System.out.println("Formula: " + expr);
+        String header = "";
+        for (int i = 0; i < vars.size(); i++) {
+            header += vars.get(i) + " | ";
+        }
+        header += expr;
+        System.out.println(header);
+
         for (int r = 0; r < rows.size(); r++) {
             Map<String, Boolean> env = new HashMap<String, Boolean>();
             String line = "";
@@ -166,12 +176,17 @@ public class TruthTable {
     public static void main(String[] args) {
         printBanner("CURRENT_KEYWORD");
 
+        // Staged checks plus all six standard table formulas
         String[] draftTests = {
             "A",
             "A'",
             "A & B",
             "((A > B) & A) > B",
-            "A & A'"
+            "A & A'",
+            "(A | B) > C",
+            "((A > B) & (B > C)) > (A > C)",
+            "(A > B) = (B' > A')",
+            "(A > B) > (B > A)"
         };
 
         for (int i = 0; i < draftTests.length; i++) {
