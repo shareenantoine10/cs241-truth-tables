@@ -5,7 +5,7 @@ import java.util.List;
 
 public class EulerPhi {
 
-    // Print required banner on line 1 using name, ID 24770719, keyword, and system clock
+    // Print required banner on line 1 using name, ID 24770719, keyword, and live clock
     static void printBanner(String keyword) {
         String now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
         System.out.println("CS241 | Shareen Antoine | 24770719 | " + keyword + " | " + now);
@@ -23,7 +23,7 @@ public class EulerPhi {
         return x;
     }
 
-    // Factor n into {prime, exponent} pairs using trial division up to sqrt(n)
+    // Factor n into {prime, exponent} pairs using trial division; n = 1 has no prime factors
     static List<int[]> primeFactorization(int n) {
         List<int[]> factors = new ArrayList<int[]>();
         int remaining = n;
@@ -47,7 +47,7 @@ public class EulerPhi {
         return factors;
     }
 
-    // Method (a): count integers k in 1..n where gcd(k, n) == 1
+    // Method (a): count integers k in 1..n such that gcd(k, n) == 1
     static int phiByCounting(int n) {
         int count = 0;
         for (int k = 1; k <= n; k++) {
@@ -58,7 +58,7 @@ public class EulerPhi {
         return count;
     }
 
-    // Method (b): integer-only formula using distinct prime factors p of n
+    // Method (b): integer-only formula dividing by distinct prime p before multiplying by (p - 1)
     static int phiByFormula(int n, List<int[]> factors) {
         int result = n;
         for (int i = 0; i < factors.size(); i++) {
@@ -68,7 +68,7 @@ public class EulerPhi {
         return result;
     }
 
-    // Format prime factors cleanly; n = 1 has no prime factors
+    // Format prime factors as p^e separated by *
     static String formatFactors(List<int[]> factors) {
         if (factors.isEmpty()) {
             return "none (1 has no prime factors)";
@@ -97,12 +97,44 @@ public class EulerPhi {
         System.out.println();
     }
 
+    // Run required checks (i), (ii), and (iii)
+    static void runRequiredChecks() {
+        boolean allAgree = true;
+        for (int n = 1; n <= 2000; n++) {
+            List<int[]> factors = primeFactorization(n);
+            int cVal = phiByCounting(n);
+            int fVal = phiByFormula(n, factors);
+            if (cVal != fVal) {
+                allAgree = false;
+                System.out.println("Mismatch at n = " + n + ": count=" + cVal + ", formula=" + fVal);
+            }
+        }
+        System.out.println("(i) Agree for all n from 1 to 2000: " + allAgree);
+
+        List<Integer> matches12 = new ArrayList<Integer>();
+        for (int n = 1; n < 200; n++) {
+            int val = phiByFormula(n, primeFactorization(n));
+            if (val == 12) {
+                matches12.add(n);
+            }
+        }
+        System.out.println("(ii) All n < 200 with phi(n) = 12: " + matches12);
+
+        int divisorSum = 0;
+        for (int d = 1; d <= 360; d++) {
+            if (360 % d == 0) {
+                divisorSum += phiByFormula(d, primeFactorization(d));
+            }
+        }
+        System.out.println("(iii) Sum of phi(d) over all divisors d of 360: " + divisorSum);
+        System.out.println();
+    }
+
     public static void main(String[] args) {
         printBanner("CURRENT_KEYWORD");
 
         inspectNumber("Edge Case", 1);
-        inspectNumber("Sample", 12);
-        inspectNumber("Divisor Sum Target", 360);
+        runRequiredChecks();
 
         int d = 719;
         int personalN = 1000 + d;
