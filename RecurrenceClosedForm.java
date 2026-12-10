@@ -4,7 +4,7 @@ import java.time.format.DateTimeFormatter;
 
 public class RecurrenceClosedForm {
 
-    // Print required banner on line 1 using name, ID 24770719, keyword, and live clock
+    // Print required banner on line 1 using name, student ID 24770719, keyword, and live clock
     static void printBanner(String keyword) {
         String now = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"));
         System.out.println("CS241 | Shareen Antoine | 24770719 | " + keyword + " | " + now);
@@ -25,31 +25,39 @@ public class RecurrenceClosedForm {
         return seq;
     }
 
-    // Print characteristic roots and constants p, q for initial inspection
-    static void inspectRootsAndExact(int c1, int c2, long s1, long s2, int n) {
-        BigInteger[] seq = exactSequence(c1, c2, s1, s2, n);
+    // Intentional bug: uses exponent k instead of k - 1 on root powers
+    static double closedFormDouble(int c1, int c2, long s1, long s2, int k) {
         double disc = (double) c1 * c1 + 4.0 * c2;
-
-        System.out.println("c1=" + c1 + ", c2=" + c2 + ", S(1)=" + s1 + ", S(2)=" + s2 + ", n=" + n);
         if (Math.abs(disc) == 0.0) {
             double r = c1 / 2.0;
             double p = (double) s1;
             double q = (r == 0.0) ? 0.0 : ((double) s2 - p * r) / r;
-            System.out.println("Repeated root r = " + r + " | p = " + p + ", q = " + q);
-        } else {
-            double sqrtDisc = Math.sqrt(disc);
-            double r1 = (c1 + sqrtDisc) / 2.0;
-            double r2 = (c1 - sqrtDisc) / 2.0;
-            double q = ((double) s2 - (double) s1 * r1) / (r2 - r1);
-            double p = (double) s1 - q;
-            System.out.println("Roots r1 = " + r1 + ", r2 = " + r2 + " | p = " + p + ", q = " + q);
+            return p * Math.pow(r, k) + q * (k - 1) * Math.pow(r, k);
         }
-        System.out.println("Exact S(" + n + ") = " + seq[n]);
+        double sqrtDisc = Math.sqrt(disc);
+        double r1 = (c1 + sqrtDisc) / 2.0;
+        double r2 = (c1 - sqrtDisc) / 2.0;
+        double q = ((double) s2 - (double) s1 * r1) / (r2 - r1);
+        double p = (double) s1 - q;
+        return p * Math.pow(r1, k) + q * Math.pow(r2, k);
+    }
+
+    static void inspectCase(String label, int c1, int c2, long s1, long s2, int n) {
+        BigInteger[] seq = exactSequence(c1, c2, s1, s2, n);
+        System.out.println("=== " + label + " ===");
+        System.out.println("Exact S(" + n + ")      : " + seq[n]);
+        System.out.println("Closed-form S(" + n + "): " + closedFormDouble(c1, c2, s1, s2, n));
         System.out.println();
     }
 
     public static void main(String[] args) {
         printBanner("CURRENT_KEYWORD");
-        inspectRootsAndExact(2, 3, 3, 1, 10);
+        inspectCase("Test 1", 2, 3, 3, 1, 10);
+
+        int d1 = 0;
+        int d2 = 7;
+        int d3 = 1;
+        int d4 = 9;
+        inspectCase("Personal Test (ID 24770719)", 1 + (d1 % 4), 1 + (d2 % 3), d3 + 1, d4 + 2, 40);
     }
 }
