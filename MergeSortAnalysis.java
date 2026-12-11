@@ -54,16 +54,60 @@ public class MergeSortAnalysis {
         return merged;
     }
 
+    // Advance permutation to next lexicographical ordering; false when at last ordering
+    static boolean nextPermutation(int[] perm) {
+        int i = perm.length - 2;
+        while (i >= 0 && perm[i] >= perm[i + 1]) {
+            i--;
+        }
+        if (i < 0) {
+            return false;
+        }
+        int j = perm.length - 1;
+        while (perm[j] <= perm[i]) {
+            j--;
+        }
+        int temp = perm[i];
+        perm[i] = perm[j];
+        perm[j] = temp;
+
+        int left = i + 1;
+        int right = perm.length - 1;
+        while (left < right) {
+            int swapTemp = perm[left];
+            perm[left] = perm[right];
+            perm[right] = swapTemp;
+            left++;
+            right--;
+        }
+        return true;
+    }
+
+    // Scan all 8! = 40,320 permutations of 1..8 and track maximum merge comparisons
+    static void checkAllEightPermutations() {
+        int[] perm = {1, 2, 3, 4, 5, 6, 7, 8};
+        long totalPerms = 0;
+        long maxComps = -1;
+        int[] bestWitness = null;
+
+        do {
+            totalPerms++;
+            mergeComparisons = 0;
+            mergeSort(perm);
+            if (mergeComparisons > maxComps) {
+                maxComps = mergeComparisons;
+                bestWitness = Arrays.copyOf(perm, perm.length);
+            }
+        } while (nextPermutation(perm));
+
+        System.out.println("Permutations checked : " + totalPerms);
+        System.out.println("Max merge comparisons: " + maxComps + " (worst-case formula: " + worstCaseComparisons(8) + ")");
+        System.out.println("Example max list     : " + Arrays.toString(bestWitness));
+        System.out.println();
+    }
+
     public static void main(String[] args) {
         printBanner("CURRENT_KEYWORD");
-
-        int[] sample = {8, 5, 6, 4, 7, 2, 3, 1};
-        mergeComparisons = 0;
-        int[] sorted = mergeSort(sample);
-
-        System.out.println("Input list       : " + Arrays.toString(sample));
-        System.out.println("Sorted list      : " + Arrays.toString(sorted));
-        System.out.println("Merge comparisons: " + mergeComparisons);
-        System.out.println("Worst-case bound : " + worstCaseComparisons(sample.length));
+        checkAllEightPermutations();
     }
 }
